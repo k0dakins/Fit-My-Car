@@ -1,0 +1,11 @@
+#FastAPI is a web framework for building APIs with Python 3.6+ based on standard Python type hints. 
+# It is designed to be easy to use and fast, allowing developers to create robust APIs quickly.
+from fastapi import FastAPI
+
+#Creates a root endpoint that returns a simple message indicating that the API is running. 
+app = FastAPI(title = "Fit-My-Car", description = "A FastAPI application for car fitting and customization.", version = "1.0.0")
+
+#When someone sends a GET request to the URL path "/", the root() function is called, and it returns a JSON response with a message indicating that the API is running.
+@app.get("/")
+def root():
+    return {"message": "Fit-My-Car API is running!"}
