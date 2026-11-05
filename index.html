@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fit-My-Car</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <h1>Fit-My-Car</h1>
+
+    <h2>Find Parts for Your Vehicle</h2>
+
+    <p>Select your vehicle:</p>
+
+    <select id="year">
+        <option value="">Select Year</option>
+        <option value="2018">2018</option>
+        <option value="2020">2020</option>
+        <option value="2022">2022</option>
+    </select>
+
+    <select id="make" onchange="updateModels()">
+        <option value="">Select Make</option>
+        <option value="Honda">Honda</option>
+        <option value="Toyota">Toyota</option>
+        <option value="Ford">Ford</option>
+    </select>
+
+    <select id="model">
+        <option value="">Select Model</option>
+    </select>
+
+    <p>Enter the part you are looking for:</p>
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Example: brake pads"
+    >
+
+    <button onclick="searchPart()">Search</button>
+
+    <div id="results"></div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
