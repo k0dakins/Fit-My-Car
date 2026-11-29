@@ -60,6 +60,11 @@ async function searchPart() {
             url += "&model=" + encodeURIComponent(model);
             url += "&part="  + encodeURIComponent(part);
 
+            const saveCheckbox = document.getElementById("save-history");
+            if (saveCheckbox && !saveCheckbox.checked) {
+                url += "&save_history=0";
+            }
+
         } else if (currentMode === "part") {
             const partNumber = document.getElementById("partNumberInput").value.trim();
             if (!partNumber) { results.innerHTML = "<p>Please enter a part number.</p>"; return; }
