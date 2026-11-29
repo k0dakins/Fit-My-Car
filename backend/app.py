@@ -225,5 +225,54 @@ def search():
         "results": results,
     })
 
+@app.route("/history", methods=["GET"])
+@login_required
+def get_history():
+    rows = (
+        db.session.query(SearchHistory)
+        .filter(SearchHistory.user_id == current_user.id)
+        .order_by(SearchHistory.created_at.desc())
+        .limit(100)
+        .all()
+    )
+    return jsonify([{
+        "id": r.id,
+        "mode": r.mode,
+        "query": r.query,
+        "year": r.year,
+        "make": r.make,
+        "model": r.model,
+        "part_number": r.part_number,
+        "vin": r.vin,
+        "created_at": r.created_at.isoformat() if r.created_at else None,
+    } for r in rows])
+
+
+@app.route("/history", methods=["DELETE"])
+@login_required
+def clear_history():
+    (
+        db.session.query(SearchHistory)
+        .filter(SearchHistory.user_id == current_user.id)
+        .delete()
+    )
+    db.session.commit()
+    return jsonify({"ok": True})
+
+
+@app.route("/history/<int:hid>", methods=["DELETE"])
+@login_required
+def delete_history_item(hid):
+    row = (
+        db.session.query(SearchHistory)
+        .filter(SearchHistory.id == hid, SearchHistory.user_id == current_user.id)
+        .first()
+    )
+    if not row:
+        return jsonify({"error": "not found"}), 404
+    db.session.delete(row)
+    db.session.commit()
+    return jsonify({"ok": True})
+
 if __name__ == "__main__":
     app.run(debug=True)

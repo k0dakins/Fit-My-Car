@@ -5,4 +5,4 @@ instance/
 *.pyc
 *.db
 .DS_Store
-cookies.txt
+cookies*.txt
