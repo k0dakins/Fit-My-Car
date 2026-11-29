@@ -9,3 +9,17 @@ app = FastAPI(title = "Fit-My-Car", description = "A FastAPI application for car
 @app.get("/")
 def root():
     return {"message": "Fit-My-Car API is running!"}
+
+#URL path "/about" is defined, and when a GET request is made to this path, the about() function is called.
+@app.get("/about")
+def about():
+    return {"Authors": "Leon Keshishyan, Isac Guzman, Jason Quemquem, and Koda Camacho Jimenez", "Project": "Fit-My-Car"}    
+
+@app.get("/search")
+def search():
+    return {"message": "Search endpoint is under construction."}
+
+@app.get("/history")
+def history():
+    return {"message": "History endpoint is under construction."}
+
