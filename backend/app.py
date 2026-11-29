@@ -38,6 +38,73 @@ with app.app_context():
 SERPAPI_KEY = os.getenv("SERPAPI_KEY")
 print("API key loaded:", bool(SERPAPI_KEY))
 
+@app.route("/auth/register", methods=["POST"])
+def register():
+    data = request.get_json()
+    email = (data.get("email") or "").strip().lower()
+    username = (data.get("username") or "").strip()
+    password = data.get("password") or ""
+
+    if not email or not username or not password:
+        return jsonify({"error": "Email, username, and password are required."}), 400
+    if len(password) < 8:
+        return jsonify({"error": "Password must be at least 8 characters long."}), 400
+
+    existing = User.query.filter(
+        (User.email == email) | (User.username == username)
+    ).first()
+    if existing:
+        return jsonify({"error": "Email or Username already exists."}), 400
+
+    user = User(
+        email=email,
+        username=username,
+        password_hash=generate_password_hash(password)
+    )
+    db.session.add(user)
+    db.session.commit()
+    login_user(user)
+
+    return jsonify({
+        "id": user.id,
+        "email": user.email,
+        "username": user.username
+    }), 201
+
+@app.route("/auth/login", methods=["POST"])
+def login():
+    data = request.get_json()
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+
+    if not email or not password:
+        return jsonify({"error": "Email and password are required."}), 400
+
+    user = User.query.filter_by(email=email).first()
+    if not user or not check_password_hash(user.password_hash, password):
+        return jsonify({"error": "Invalid email or password."}), 401
+
+    login_user(user)
+    return jsonify({
+        "id": user.id,
+        "email": user.email,
+        "username": user.username
+    }), 200
+
+@app.route("/auth/me")
+@login_required
+def me():
+    return jsonify({
+        "id": current_user.id,
+        "email": current_user.email,
+        "username": current_user.username
+    })
+
+@app.route("/auth/logout", methods=["POST"])
+@login_required
+def logout():
+    logout_user()
+    return jsonify({"message": "Logged out successfully."})
 
 @app.route("/search")
 def search():
