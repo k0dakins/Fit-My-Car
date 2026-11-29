@@ -122,6 +122,7 @@ async function renderUserBar() {
     if (user) {
         bar.innerHTML = `
             <span>Hello, <strong>${user.username}</strong> </span>
+            <a href="history.html">History</a> 
             <button id="logout-btn">Log Out</button>
         `;
         document.getElementById("logout-btn").addEventListener("click", handleLogout);
