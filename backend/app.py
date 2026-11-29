@@ -28,6 +28,18 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(150), nullable=False)
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
 
+class SearchHistory(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    mode = db.Column(db.String(20), nullable=False)     # "vehicle", "part", "vin"
+    query = db.Column(db.String(255))
+    year = db.Column(db.String(10))
+    make = db.Column(db.String(50))
+    model = db.Column(db.String(80))
+    part_number = db.Column(db.String(100))
+    vin = db.Column(db.String(17))
+    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
@@ -188,6 +200,23 @@ def search():
             "link": item.get("product_link"),
             "thumbnail": item.get("thumbnail"),
         })
+
+        # ---- Save to history (if logged in and user didn't opt out) ----
+    if current_user.is_authenticated:
+        save_flag = request.args.get("save_history", "1")
+        if save_flag != "0":
+            history_row = SearchHistory(
+                user_id=current_user.id,
+                mode=mode,
+                query=part or "",
+                year=year or "",
+                make=make or "",
+                model=model or "",
+                part_number=request.args.get("part_number", "") if mode == "part" else "",
+                vin=request.args.get("vin", "") if mode == "vin" else "",
+            )
+            db.session.add(history_row)
+            db.session.commit()
 
     return jsonify({
         "mode": mode,
