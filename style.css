@@ -24,3 +24,40 @@ button {
 #results {
     margin-top: 30px;
 }
+
+.mode-tabs {
+    display: inline-flex;
+    margin: 20px 0;
+    border-bottom: 2px solid #ddd;
+}
+
+.mode-tab {
+    padding: 10px 20px;
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: #666;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+}
+
+.mode-tab.active {
+    color: #222;
+    font-weight: bold;
+    border-bottom-color: #222;
+}
+
+.mode-section {
+    margin: 20px auto;
+    max-width: 500px;
+}
+
+.mode-section input,
+.mode-section select {
+    margin: 5px;
+}
+
+.hidden {
+    display: none;
+}

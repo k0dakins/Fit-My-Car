@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fit-My-Car</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="auth.css">
@@ -11,43 +13,64 @@
     <div id="user-bar" class="user-bar"></div>
 
     <h1>Fit-My-Car</h1>
-
     <h2>Find Parts for Your Vehicle</h2>
 
-    <p>Select your vehicle:</p>
+    <!-- MODE TABS -->
+    <div class="mode-tabs">
+        <button id="mode-tab-vehicle"  class="mode-tab active" onclick="setMode('vehicle')">By Vehicle</button>
+        <button id="mode-tab-part"     class="mode-tab"        onclick="setMode('part')">By Part Number</button>
+        <button id="mode-tab-vin"      class="mode-tab"        onclick="setMode('vin')">By VIN</button>
+    </div>
 
-    <select id="year">
-        <option value="">Select Year</option>
-        <option value="2018">2018</option>
-        <option value="2020">2020</option>
-        <option value="2022">2022</option>
-    </select>
+    <!-- VEHICLE MODE -->
+    <div id="mode-vehicle" class="mode-section">
+        <p>Select your vehicle:</p>
 
-    <select id="make" onchange="updateModels()">
-        <option value="">Select Make</option>
-        <option value="Honda">Honda</option>
-        <option value="Toyota">Toyota</option>
-        <option value="Ford">Ford</option>
-    </select>
+        <select id="year">
+            <option value="">Select Year</option>
+            <option value="2018">2018</option>
+            <option value="2019">2019</option>
+            <option value="2020">2020</option>
+            <option value="2021">2021</option>
+            <option value="2022">2022</option>
+        </select>
 
-    <select id="model">
-        <option value="">Select Model</option>
-    </select>
+        <select id="make" onchange="updateModels()">
+            <option value="">Select Make</option>
+            <option value="Honda">Honda</option>
+            <option value="Toyota">Toyota</option>
+            <option value="Ford">Ford</option>
+        </select>
 
-    <p>Enter the part you are looking for:</p>
+        <select id="model">
+            <option value="">Select Model</option>
+        </select>
 
-    <input
-        type="text"
-        id="searchInput"
-        placeholder="Example: brake pads"
-    >
+        <p>Enter the part you are looking for:</p>
+        <input type="text" id="searchInput" placeholder="Example: brake pads">
+    </div>
+
+    <!-- PART NUMBER MODE -->
+    <div id="mode-part" class="mode-section hidden">
+        <p>Enter the part number:</p>
+        <input type="text" id="partNumberInput" placeholder="Example: 45022-TX4-A80">
+    </div>
+
+    <!-- VIN MODE -->
+    <div id="mode-vin" class="mode-section hidden">
+        <p>Enter your 17-character VIN:</p>
+        <input type="text" id="vinInput" maxlength="17" placeholder="Example: 1HGCV1F34LA000000">
+
+        <p>Enter the part you are looking for:</p>
+        <input type="text" id="vinPartInput" placeholder="Example: brake pads">
+    </div>
 
     <button onclick="searchPart()">Search</button>
 
     <div id="results"></div>
 
-    <script src="auth.js"></script>
     <script src="script.js"></script>
+    <script src="auth.js"></script>
 
 </body>
 </html>

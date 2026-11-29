@@ -2,11 +2,11 @@
 //  auth.js — shared auth logic for Fit-My-Car
 // ============================================================
 
-const API_BASE = "http://127.0.0.1:5000";
+const AUTH_API_BASE = "http://127.0.0.1:5000";
 
 // ---------- Small helper to call the backend ----------
 async function api(path, options = {}) {
-    const response = await fetch(API_BASE + path, {
+    const response = await fetch(AUTH_API_BASE + path, {
         credentials: "include",  // ← sends/receives session cookies
         headers: {
             "Content-Type": "application/json",
