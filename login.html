@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Fit-My-Car</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+
+    <h1>Fit-My-Car</h1>
+
+    <div class="auth-container">
+
+        <div class="tabs">
+            <button id="tab-login" class="tab active" onclick="showTab('login')">Login</button>
+            <button id="tab-register" class="tab" onclick="showTab('register')">Register</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+            <label>Email</label>
+            <input type="email" id="login-email" required>
+
+            <label>Password</label>
+            <input type="password" id="login-password" required>
+
+            <button type="submit">Log In</button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+            <label>Email</label>
+            <input type="email" id="register-email" required>
+
+            <label>Username</label>
+            <input type="text" id="register-username" required>
+
+            <label>Password (min 8 characters)</label>
+            <input type="password" id="register-password" required minlength="8">
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p id="auth-message" class="auth-message"></p>
+
+    </div>
+
+    <script src="auth.js"></script>
+</body>
+</html>
