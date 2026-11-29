@@ -108,58 +108,93 @@ def logout():
 
 @app.route("/search")
 def search():
-    part = request.args.get("part", "")
-    year = request.args.get("year", "")
-    make = request.args.get("make", "")
-    model = request.args.get("model", "")
+    mode = request.args.get("mode", "vehicle")
+    part = request.args.get("part", "").strip()
 
-    if part == "":
-        return jsonify({
-            "error": "Please enter a search term."
-        }), 400
+    year = make = model = ""
 
-    if year == "" or make == "" or model == "":
-        return jsonify({
-            "error": "Please select a vehicle."
-        }), 400
+    if mode == "vehicle":
+        year = request.args.get("year", "").strip()
+        make = request.args.get("make", "").strip()
+        model = request.args.get("model", "").strip()
 
-    search_term = f"{year} {make} {model} {part}"
+        if not part:
+            return jsonify({"error": "Please enter a part to search for."}), 400
+        if not (year and make and model):
+            return jsonify({"error": "Please select year, make, and model."}), 400
 
+        search_term = f'"{year} {make} {model}" {part} auto part'
+
+    elif mode == "part":
+        part_number = request.args.get("part_number", "").strip()
+        if not part_number:
+            return jsonify({"error": "Please enter a part number."}), 400
+        search_term = f'"{part_number}" auto part'
+
+    elif mode == "vin":
+        vin = request.args.get("vin", "").strip().upper()
+        if len(vin) != 17:
+            return jsonify({"error": "VIN must be exactly 17 characters."}), 400
+        if not part:
+            return jsonify({"error": "Please enter a part to search for."}), 400
+
+        try:
+            vin_response = requests.get(
+                f"https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{vin}?format=json",
+                timeout=10,
+            ).json()
+            row = vin_response.get("Results", [{}])[0]
+            year = row.get("ModelYear", "")
+            make = row.get("Make", "")
+            model = row.get("Model", "")
+        except Exception as e:
+            return jsonify({"error": f"Could not decode VIN: {str(e)}"}), 502
+
+        if not (year and make and model):
+            return jsonify({"error": "Could not decode that VIN. Please check it."}), 400
+
+        search_term = f'"{year} {make} {model}" {part} auto part'
+
+    else:
+        return jsonify({"error": "Invalid search mode."}), 400
+
+    # ---- Call SerpApi ----
     params = {
         "engine": "google_shopping",
         "q": search_term,
         "api_key": SERPAPI_KEY,
         "hl": "en",
-        "gl": "us"
+        "gl": "us",
     }
 
-    response = requests.get(
-        "https://serpapi.com/search.json",
-        params=params
-    )
-
-    data = response.json()
+    try:
+        response = requests.get("https://serpapi.com/search.json", params=params, timeout=15)
+        response.raise_for_status()
+        data = response.json()
+    except requests.RequestException as e:
+        return jsonify({"error": f"Search service unavailable: {str(e)}"}), 502
 
     shopping_results = data.get("shopping_results", [])
 
-    results = []
+    if not shopping_results:
+        return jsonify({"error": "No products found."}), 404
 
+    results = []
     for item in shopping_results[:10]:
         results.append({
             "title": item.get("title"),
             "price": item.get("price"),
             "seller": item.get("source"),
             "link": item.get("product_link"),
-            "thumbnail": item.get("thumbnail")
+            "thumbnail": item.get("thumbnail"),
         })
 
-    if len(results) == 0:
-        return jsonify({
-            "error": "No products found."
-        }), 404
-
-    return jsonify(results)
-
+    return jsonify({
+        "mode": mode,
+        "search_term": search_term,
+        "vehicle": {"year": year, "make": make, "model": model} if year else None,
+        "results": results,
+    })
 
 if __name__ == "__main__":
     app.run(debug=True)

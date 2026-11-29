@@ -111,3 +111,23 @@ async function redirectIfLoggedIn() {
 
 // Run on page load (only does something on login.html)
 document.addEventListener("DOMContentLoaded", redirectIfLoggedIn);
+
+// ---------- User bar (top of index.html) ----------
+async function renderUserBar() {
+    const bar = document.getElementById("user-bar");
+    if (!bar) return;
+
+    const user = await getCurrentUser();
+
+    if (user) {
+        bar.innerHTML = `
+            <span>Hello, <strong>${user.username}</strong> </span>
+            <button id="logout-btn">Log Out</button>
+        `;
+        document.getElementById("logout-btn").addEventListener("click", handleLogout);
+    } else {
+        bar.innerHTML = `<a href="login.html">Sign In</a>`;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", renderUserBar);

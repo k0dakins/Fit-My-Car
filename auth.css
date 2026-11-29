@@ -84,3 +84,31 @@
 .auth-message.success {
     color: #080;
 }
+
+.user-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 10px 20px;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    font-size: 14px;
+    gap: 12px;
+}
+
+.user-bar a,
+.user-bar button {
+    color: #222;
+    text-decoration: none;
+    background: none;
+    border: 1px solid #ccc;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.user-bar a:hover,
+.user-bar button:hover {
+    background: #f0f0f0;
+}
