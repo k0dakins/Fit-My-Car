@@ -58,6 +58,14 @@ class WishlistItem(db.Model):
     thumbnail = db.Column(db.String(1000))
     added_at = db.Column(db.DateTime, default=db.func.current_timestamp())
 
+class PriceSnapshot(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    search_term = db.Column(db.String(255), nullable=False, index=True)
+    title = db.Column(db.String(500))
+    seller = db.Column(db.String(150))
+    price = db.Column(db.Float)
+    captured_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
@@ -302,6 +310,22 @@ def search():
             )
             db.session.add(history_row)
             db.session.commit()
+
+        # ---- Save price snapshots (always, for future price-history charts) ----
+    try:
+        for r in results:
+            p = parse_price(r["price"])
+            if p is not None:
+                db.session.add(PriceSnapshot(
+                    search_term=search_term,
+                    title=r["title"],
+                    seller=r["seller"],
+                    price=p,
+                ))
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        print(f"Price snapshot save failed: {e}")
 
     return jsonify({
         "mode": mode,
