@@ -113,7 +113,19 @@ async function searchPart() {
             ? `<p><em>Searching for: ${data.vehicle.year} ${data.vehicle.make} ${data.vehicle.model}</em></p>`
             : "";
 
-        results.innerHTML = `<h2>Results</h2>${vehicleLine}`;
+        let statsLine = "";
+        if (data.price_stats) {
+            const s = data.price_stats;
+            statsLine = `
+                <p style="background:#f0f8f0; padding:10px; border-radius:4px; border-left:3px solid #080;">
+                    💰 <strong>Price range:</strong>
+                    $${s.lowest.toFixed(2)} – $${s.highest.toFixed(2)}
+                    (avg $${s.average.toFixed(2)} across ${s.count} listings)
+                </p>
+            `;
+        }
+
+        results.innerHTML = `<h2>Results</h2>${vehicleLine}${statsLine}`;
 
         data.results.forEach((item, index) => {
             const card = document.createElement("div");

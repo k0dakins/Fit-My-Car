@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 
 import os
 import requests
+import re
 
 load_dotenv()
 
@@ -250,6 +251,15 @@ def search():
 
         return "Unknown"
 
+    def parse_price(price_str):
+        if not price_str:
+            return None
+        cleaned = re.sub(r"[^\d.]", "", str(price_str))
+        try:
+            return float(cleaned)
+        except ValueError:
+            return None
+
     results = []
     for item in shopping_results[:10]:
         title = item.get("title")
@@ -262,6 +272,19 @@ def search():
             "compatibility": compatibility_check(title, year, make, model),
             "condition": extract_condition(item),
         })
+
+    # ---- Compute price stats from current results ----
+    prices = [parse_price(r["price"]) for r in results]
+    prices = [p for p in prices if p is not None]  # drop None/NaN
+    if prices:
+        price_stats = {
+            "lowest": round(min(prices), 2),
+            "highest": round(max(prices), 2),
+            "average": round(sum(prices) / len(prices), 2),
+            "count": len(prices),
+        }
+    else:
+        price_stats = None
 
         # ---- Save to history (if logged in and user didn't opt out) ----
     if current_user.is_authenticated:
@@ -284,6 +307,7 @@ def search():
         "mode": mode,
         "search_term": search_term,
         "vehicle": {"year": year, "make": make, "model": model} if year else None,
+        "price_stats": price_stats,
         "results": results,
     })
 
