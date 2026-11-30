@@ -40,6 +40,23 @@ class SearchHistory(db.Model):
     vin = db.Column(db.String(17))
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
 
+class Wishlist(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+
+class WishlistItem(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    wishlist_id = db.Column(db.Integer, db.ForeignKey("wishlist.id"), nullable=False)
+    title = db.Column(db.String(500))
+    price = db.Column(db.String(50))
+    seller = db.Column(db.String(150))
+    link = db.Column(db.String(1000))
+    thumbnail = db.Column(db.String(1000))
+    added_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
@@ -271,6 +288,176 @@ def delete_history_item(hid):
     if not row:
         return jsonify({"error": "not found"}), 404
     db.session.delete(row)
+    db.session.commit()
+    return jsonify({"ok": True})
+
+# ============================================================
+#  WISHLISTS
+# ============================================================
+
+@app.route("/wishlists", methods=["GET"])
+@login_required
+def list_wishlists():
+    wishlists = (
+        db.session.query(Wishlist)
+        .filter(Wishlist.user_id == current_user.id)
+        .order_by(Wishlist.created_at.desc())
+        .all()
+    )
+    return jsonify([
+        {
+            "id": w.id,
+            "name": w.name,
+            "created_at": w.created_at.isoformat() if w.created_at else None,
+            "item_count": db.session.query(WishlistItem)
+                .filter(WishlistItem.wishlist_id == w.id).count(),
+        }
+        for w in wishlists
+    ])
+
+
+@app.route("/wishlists", methods=["POST"])
+@login_required
+def create_wishlist():
+    data = request.get_json() or {}
+    name = (data.get("name") or "").strip()
+    if not name:
+        return jsonify({"error": "Wishlist name is required."}), 400
+
+    wishlist = Wishlist(user_id=current_user.id, name=name)
+    db.session.add(wishlist)
+    db.session.commit()
+    return jsonify({
+        "id": wishlist.id,
+        "name": wishlist.name,
+        "created_at": wishlist.created_at.isoformat() if wishlist.created_at else None,
+        "item_count": 0,
+    }), 201
+
+
+@app.route("/wishlists/<int:wid>", methods=["PUT"])
+@login_required
+def rename_wishlist(wid):
+    wishlist = (
+        db.session.query(Wishlist)
+        .filter(Wishlist.id == wid, Wishlist.user_id == current_user.id)
+        .first()
+    )
+    if not wishlist:
+        return jsonify({"error": "not found"}), 404
+
+    data = request.get_json() or {}
+    name = (data.get("name") or "").strip()
+    if not name:
+        return jsonify({"error": "Wishlist name is required."}), 400
+
+    wishlist.name = name
+    db.session.commit()
+    return jsonify({"id": wishlist.id, "name": wishlist.name})
+
+
+@app.route("/wishlists/<int:wid>", methods=["DELETE"])
+@login_required
+def delete_wishlist(wid):
+    wishlist = (
+        db.session.query(Wishlist)
+        .filter(Wishlist.id == wid, Wishlist.user_id == current_user.id)
+        .first()
+    )
+    if not wishlist:
+        return jsonify({"error": "not found"}), 404
+
+    db.session.query(WishlistItem).filter(WishlistItem.wishlist_id == wid).delete()
+    db.session.delete(wishlist)
+    db.session.commit()
+    return jsonify({"ok": True})
+
+
+@app.route("/wishlists/<int:wid>", methods=["GET"])
+@login_required
+def get_wishlist(wid):
+    wishlist = (
+        db.session.query(Wishlist)
+        .filter(Wishlist.id == wid, Wishlist.user_id == current_user.id)
+        .first()
+    )
+    if not wishlist:
+        return jsonify({"error": "not found"}), 404
+
+    items = (
+        db.session.query(WishlistItem)
+        .filter(WishlistItem.wishlist_id == wid)
+        .order_by(WishlistItem.added_at.desc())
+        .all()
+    )
+    return jsonify({
+        "id": wishlist.id,
+        "name": wishlist.name,
+        "created_at": wishlist.created_at.isoformat() if wishlist.created_at else None,
+        "items": [
+            {
+                "id": i.id,
+                "title": i.title,
+                "price": i.price,
+                "seller": i.seller,
+                "link": i.link,
+                "thumbnail": i.thumbnail,
+                "added_at": i.added_at.isoformat() if i.added_at else None,
+            }
+            for i in items
+        ],
+    })
+
+
+@app.route("/wishlists/<int:wid>/items", methods=["POST"])
+@login_required
+def add_wishlist_item(wid):
+    wishlist = (
+        db.session.query(Wishlist)
+        .filter(Wishlist.id == wid, Wishlist.user_id == current_user.id)
+        .first()
+    )
+    if not wishlist:
+        return jsonify({"error": "not found"}), 404
+
+    data = request.get_json() or {}
+    title = (data.get("title") or "").strip()
+    if not title:
+        return jsonify({"error": "title is required"}), 400
+
+    item = WishlistItem(
+        wishlist_id=wid,
+        title=title,
+        price=data.get("price"),
+        seller=data.get("seller"),
+        link=data.get("link"),
+        thumbnail=data.get("thumbnail"),
+    )
+    db.session.add(item)
+    db.session.commit()
+    return jsonify({"id": item.id}), 201
+
+
+@app.route("/wishlists/<int:wid>/items/<int:iid>", methods=["DELETE"])
+@login_required
+def delete_wishlist_item(wid, iid):
+    wishlist = (
+        db.session.query(Wishlist)
+        .filter(Wishlist.id == wid, Wishlist.user_id == current_user.id)
+        .first()
+    )
+    if not wishlist:
+        return jsonify({"error": "not found"}), 404
+
+    item = (
+        db.session.query(WishlistItem)
+        .filter(WishlistItem.id == iid, WishlistItem.wishlist_id == wid)
+        .first()
+    )
+    if not item:
+        return jsonify({"error": "item not found"}), 404
+
+    db.session.delete(item)
     db.session.commit()
     return jsonify({"ok": True})
 
