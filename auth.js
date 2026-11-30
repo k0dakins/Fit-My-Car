@@ -122,6 +122,7 @@ async function renderUserBar() {
     if (user) {
         bar.innerHTML = `
             <span>Hello, <strong>${user.username}</strong> </span>
+            <a href="wishlists.html">Wishlists</a>
             <a href="history.html">History</a> 
             <button id="logout-btn">Log Out</button>
         `;

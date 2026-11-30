@@ -1,0 +1,94 @@
+.wishlist-actions {
+    max-width: 700px;
+    margin: 20px auto;
+    text-align: right;
+}
+
+.primary-btn {
+    padding: 10px 20px;
+    background: #222;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.primary-btn:hover {
+    background: #444;
+}
+
+.wishlist-list {
+    max-width: 700px;
+    margin: 20px auto;
+}
+
+.wishlist-card {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+}
+
+.wishlist-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.wishlist-info {
+    flex: 1;
+}
+
+.wishlist-info h3 {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    color: #222;
+}
+
+.wishlist-info p {
+    margin: 0;
+    font-size: 14px;
+    color: #666;
+}
+
+.wishlist-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.wishlist-buttons button {
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    background: #f9f9f9;
+    color: #333;
+}
+
+.wishlist-buttons button:hover {
+    background: #eee;
+}
+
+.wishlist-buttons .delete-btn {
+    border-color: #c00;
+    color: #c00;
+}
+
+.wishlist-buttons .delete-btn:hover {
+    background: #c00;
+    color: white;
+}
+
+.empty-message {
+    text-align: center;
+    color: #666;
+    padding: 40px;
+    font-style: italic;
+}
