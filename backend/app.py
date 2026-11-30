@@ -208,14 +208,32 @@ def search():
     if not shopping_results:
         return jsonify({"error": "No products found."}), 404
 
+    def compatibility_check(title, year, make, model):
+        """Return 'likely', 'maybe', or 'unknown' based on whether the
+        product title mentions the user's vehicle."""
+        if not title:
+            return "unknown"
+        t = title.lower()
+        year_ok  = bool(year)  and year.lower() in t
+        make_ok  = bool(make)  and make.lower() in t
+        model_ok = bool(model) and model.lower() in t
+
+        if year_ok and make_ok and model_ok:
+            return "likely"
+        if make_ok:
+            return "maybe"
+        return "unknown"
+
     results = []
     for item in shopping_results[:10]:
+        title = item.get("title")
         results.append({
-            "title": item.get("title"),
+            "title": title,
             "price": item.get("price"),
             "seller": item.get("source"),
             "link": item.get("product_link"),
             "thumbnail": item.get("thumbnail"),
+            "compatibility": compatibility_check(title, year, make, model),
         })
 
         # ---- Save to history (if logged in and user didn't opt out) ----

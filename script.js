@@ -38,6 +38,12 @@ function updateModels() {
     });
 }
 
+function renderCompatBadge(level) {
+    if (level === "likely") return '<span style="color:#080;">✅ Likely fits</span>';
+    if (level === "maybe")  return '<span style="color:#c80;">⚠️ Maybe fits — verify</span>';
+    return '<span style="color:#666;">❓ Unknown — verify fitment</span>';
+}
+
 // ---------- Main search handler ----------
 async function searchPart() {
     const results = document.getElementById("results");
@@ -104,6 +110,7 @@ async function searchPart() {
             card.className = "product";
             card.innerHTML = `
                 <h3>${item.title || "(untitled)"}</h3>
+                <p><strong>Compatibility:</strong> ${renderCompatBadge(item.compatibility)}</p>
                 <p><strong>Seller:</strong> ${item.seller || "Unknown"}</p>
                 <p><strong>Price:</strong> ${item.price || "Price unavailable"}</p>
                 ${item.thumbnail ? `<img src="${item.thumbnail}" width="150" alt="">` : ""}
