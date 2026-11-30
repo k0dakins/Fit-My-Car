@@ -224,6 +224,32 @@ def search():
             return "maybe"
         return "unknown"
 
+    def extract_condition(item):
+        cond = item.get("condition")
+        if cond:
+            c = str(cond).lower()
+            if "new" in c: return "New"
+            if "used" in c: return "Used"
+            if "refurb" in c or "reman" in c: return "Refurbished"
+
+        exts = item.get("extensions") or []
+        for ext in exts:
+            e = str(ext).lower()
+            if "brand new" in e or e.strip() == "new": return "New"
+            if "used" in e: return "Used"
+            if "refurb" in e or "reman" in e: return "Refurbished"
+
+        snip = (item.get("snippet") or "").lower()
+        if "brand new" in snip or " new " in snip: return "New"
+        if " used " in snip: return "Used"
+        if "refurb" in snip or "reman" in snip: return "Refurbished"
+
+        title = (item.get("title") or "").lower()
+        if "used" in title or "pre-owned" in title: return "Used"
+        if "refurb" in title or "reman" in title: return "Refurbished"
+
+        return "Unknown"
+
     results = []
     for item in shopping_results[:10]:
         title = item.get("title")
@@ -234,6 +260,7 @@ def search():
             "link": item.get("product_link"),
             "thumbnail": item.get("thumbnail"),
             "compatibility": compatibility_check(title, year, make, model),
+            "condition": extract_condition(item),
         })
 
         # ---- Save to history (if logged in and user didn't opt out) ----

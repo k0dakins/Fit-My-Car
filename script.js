@@ -44,6 +44,16 @@ function renderCompatBadge(level) {
     return '<span style="color:#666;">❓ Unknown — verify fitment</span>';
 }
 
+function renderCondition(cond) {
+    if (!cond || cond === "Unknown") {
+        return '<span style="color:#666;">Unknown — check seller\'s page</span>';
+    }
+    if (cond === "New") return '<span style="color:#080;">🟢 New</span>';
+    if (cond === "Used") return '<span style="color:#c80;">🟡 Used</span>';
+    if (cond === "Refurbished") return '<span style="color:#06c;">🔵 Refurbished</span>';
+    return cond;
+}
+
 // ---------- Main search handler ----------
 async function searchPart() {
     const results = document.getElementById("results");
@@ -111,6 +121,7 @@ async function searchPart() {
             card.innerHTML = `
                 <h3>${item.title || "(untitled)"}</h3>
                 <p><strong>Compatibility:</strong> ${renderCompatBadge(item.compatibility)}</p>
+                <p><strong>Condition:</strong> ${renderCondition(item.condition)}</p>
                 <p><strong>Seller:</strong> ${item.seller || "Unknown"}</p>
                 <p><strong>Price:</strong> ${item.price || "Price unavailable"}</p>
                 ${item.thumbnail ? `<img src="${item.thumbnail}" width="150" alt="">` : ""}
