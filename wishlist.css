@@ -1,0 +1,113 @@
+.wishlist-header {
+    max-width: 700px;
+    margin: 20px auto;
+    text-align: left;
+}
+
+.back-link {
+    color: #666;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.wishlist-header h2 {
+    margin: 10px 0 4px 0;
+    font-size: 24px;
+}
+
+.wishlist-header p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.item-list {
+    max-width: 700px;
+    margin: 20px auto;
+}
+
+.item-card {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 16px;
+    text-align: left;
+    align-items: flex-start;
+}
+
+.item-thumb {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    background: #f9f9f9;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-info h3 {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    color: #222;
+    word-break: break-word;
+}
+
+.item-info p {
+    margin: 3px 0;
+    font-size: 14px;
+    color: #555;
+}
+
+.item-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.item-actions a,
+.item-actions button {
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    border: 1px solid #ccc;
+    background: #f9f9f9;
+    color: #333;
+    white-space: nowrap;
+}
+
+.item-actions a:hover,
+.item-actions button:hover {
+    background: #eee;
+}
+
+.item-actions .remove-btn {
+    border-color: #c00;
+    color: #c00;
+}
+
+.item-actions .remove-btn:hover {
+    background: #c00;
+    color: white;
+}
+
+.empty-message {
+    text-align: center;
+    color: #666;
+    padding: 40px;
+    font-style: italic;
+}
