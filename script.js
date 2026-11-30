@@ -99,21 +99,121 @@ async function searchPart() {
 
         results.innerHTML = `<h2>Results</h2>${vehicleLine}`;
 
-        data.results.forEach(item => {
-            results.innerHTML += `
-                <div class="product">
-                    <h3>${item.title || "(untitled)"}</h3>
-                    <p><strong>Seller:</strong> ${item.seller || "Unknown"}</p>
-                    <p><strong>Price:</strong> ${item.price || "Price unavailable"}</p>
-                    ${item.thumbnail ? `<img src="${item.thumbnail}" width="150" alt="">` : ""}
-                    <br><br>
-                    ${item.link
-                        ? `<a href="${item.link}" target="_blank" rel="noopener">View Product</a>`
-                        : "<p>Product link unavailable</p>"}
-                </div>
-                <hr>
+        data.results.forEach((item, index) => {
+            const card = document.createElement("div");
+            card.className = "product";
+            card.innerHTML = `
+                <h3>${item.title || "(untitled)"}</h3>
+                <p><strong>Seller:</strong> ${item.seller || "Unknown"}</p>
+                <p><strong>Price:</strong> ${item.price || "Price unavailable"}</p>
+                ${item.thumbnail ? `<img src="${item.thumbnail}" width="150" alt="">` : ""}
+                <br><br>
+                ${item.link
+                    ? `<a href="${item.link}" target="_blank" rel="noopener">View Product</a>`
+                    : "<p>Product link unavailable</p>"}
+                <br><br>
             `;
+
+            const saveBtn = document.createElement("button");
+            saveBtn.textContent = "❤ Save to Wishlist";
+            saveBtn.className = "save-wishlist-btn";
+            saveBtn.addEventListener("click", () => saveToWishlist(item));
+            card.appendChild(saveBtn);
+
+            results.appendChild(card);
+
+            const hr = document.createElement("hr");
+            results.appendChild(hr);
         });
+
+// ---------- Save to wishlist ---------- 
+async function saveToWishlist(item) {
+    // 1. Check login state
+    const user = await getCurrentUser();
+    if (!user) {
+        alert("Please sign in to save items to a wishlist.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    // 2. Fetch the user's wishlists
+    let wishlists;
+    try {
+        wishlists = await api("/wishlists");
+    } catch (err) {
+        alert("Could not load wishlists: " + err.message);
+        return;
+    }
+
+    let wishlistId;
+
+    if (wishlists.length === 0) {
+        // No wishlists → prompt to create one
+        const name = prompt("You have no wishlists yet. Name your first one:");
+        if (!name || !name.trim()) return;
+
+        try {
+            const created = await api("/wishlists", {
+                method: "POST",
+                body: JSON.stringify({ name: name.trim() }),
+            });
+            wishlistId = created.id;
+        } catch (err) {
+            alert("Could not create wishlist: " + err.message);
+            return;
+        }
+    } else {
+        // Build a numbered menu
+        const options = wishlists.map((w, i) => `${i + 1}. ${w.name}`).join("\n");
+        const extra = `${wishlists.length + 1}. + Create new wishlist`;
+        const choice = prompt(
+            `Save to which wishlist?\n\n${options}\n${extra}\n\nEnter a number:`
+        );
+        if (!choice) return;
+
+        const num = parseInt(choice, 10);
+        if (isNaN(num) || num < 1 || num > wishlists.length + 1) {
+            alert("Invalid choice.");
+            return;
+        }
+
+        if (num === wishlists.length + 1) {
+            // "Create new" chosen
+            const name = prompt("Name for the new wishlist:");
+            if (!name || !name.trim()) return;
+
+            try {
+                const created = await api("/wishlists", {
+                    method: "POST",
+                    body: JSON.stringify({ name: name.trim() }),
+                });
+                wishlistId = created.id;
+            } catch (err) {
+                alert("Could not create wishlist: " + err.message);
+                return;
+            }
+        } else {
+            wishlistId = wishlists[num - 1].id;
+        }
+    }
+
+    // 3. Add the item to the chosen wishlist
+    try {
+        await api(`/wishlists/${wishlistId}/items`, {
+            method: "POST",
+            body: JSON.stringify({
+                title: item.title,
+                price: item.price,
+                seller: item.seller,
+                link: item.link,
+                thumbnail: item.thumbnail,
+            }),
+        });
+        alert(`Saved "${item.title}" to your wishlist.`);
+    } catch (err) {
+        alert("Could not save item: " + err.message);
+    }
+}
 
     } catch (err) {
         console.error(err);

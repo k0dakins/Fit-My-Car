@@ -61,3 +61,18 @@ button {
 .hidden {
     display: none;
 }
+
+.save-wishlist-btn {
+    padding: 8px 16px;
+    background: #fff;
+    border: 1px solid #c00;
+    color: #c00;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.save-wishlist-btn:hover {
+    background: #c00;
+    color: white;
+}
