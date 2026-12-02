@@ -1,12 +1,9 @@
 # Fit-My-Car
 
-# Authors
+## Authors
 
 Built by:
-Leon Keshishyan
-Isac Guzman
-Jason Quemquem
-Koda Camacho
+Leon Keshishyan, Isac Guzman, Jason Quemquem, and Koda Camacho
 
 > Search for car parts across the web, save what you find, and compare prices — all in one place.
 
@@ -74,8 +71,6 @@ Each result shows:
 ---
 
 ## Screenshots
-
-> _Screenshots will be added here. See the `docs/` folder for image files._
 
 ### Login / Register
 ![Login page](docs/screenshot-login.png)
@@ -168,36 +163,36 @@ A Flask app running on **port 5000**. It handles all the logic:
 
 ---
 
-## How to run it locally
+# How to run it locally
 
-### Prerequisites
+## Prerequisites
 - **Python 3.11+** is required
 - A free **SerpApi** account → get your API key from [serpapi.com/manage-api-key](https://serpapi.com/manage-api-key)
 
-### 1. Clone the repo
+## 1. Clone the repo
 
 In your terminal, use the following commands: 
 - git clone https://github.com/k0dakins/Fit-My-Car.git
 - cd Fit-My-Car
 
-### 2. Set up the backend
+## 2. Set up the backend
 
 Terminal command:
 - cd backend
 
-# Create and activate a virtual environment
+### Create and activate a virtual environment
 
 Terminal command:
 - python -m venv venv
 - source venv/bin/activate          # Mac/Linux
 - venv\Scripts\activate             # Windows
 
-# Install dependencies
+### Install dependencies
 
 Terminal command:
 - pip install flask flask-cors flask-sqlalchemy flask-login python-dotenv requests
 
-### 3. Create your .env file
+## 3. Create your .env file
 
 Inside the backend/ folder, create a file called .env
 
@@ -208,25 +203,25 @@ Generate the secure SECRET_KEY
 Terminal command:
 - python -c "import secrets; print(secrets.token_hex(32))"
 
-### 4. Start the backend
+## 4. Start the backend
 
 Terminal command:
 - pyhton app.py
 
 You should see 'Running on http://127.0.0.1:5000
 
-### 5. Start the frontend
+## 5. Start the frontend
 
 The frontend must be started in another terminal from the project root
 
 Terminal command:
 - python -m http.server 8000
 
-### 6. Open in your browser
+## 6. Open in your browser
 http://127.0.0.1:8000/index.html
 
 
-## Project structure
+# Project structure
 
 **Backend**
 - `backend/app.py` — the Flask server: all routes, database models, and API integrations
