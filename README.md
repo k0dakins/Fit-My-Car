@@ -226,32 +226,35 @@ Terminal command:
 http://127.0.0.1:8000/index.html
 
 
---- Project Structure ---
+## Project structure
 
-Fit-My-Car/
-├── backend/
-│   ├── app.py               # Flask app: routes, models, integrations
-│   ├── .env                 # Your private keys (not committed)
-│   └── instance/
-│       └── fitmycar.db      # SQLite database (auto-created)
-│
-├── index.html               # Search page
-├── login.html               # Login / register
-├── history.html             # Search history
-├── wishlists.html           # List of wishlists
-├── wishlist.html            # Detail for one wishlist
-│
-├── script.js                # Search page logic
-├── auth.js                  # Shared auth + API helper + user bar
-├── history.js               # History page logic
-├── wishlists.js             # Wishlist list logic
-├── wishlist.js              # Wishlist detail logic
-│
-├── style.css                # Shared styles
-├── auth.css                 # Auth page styles
-├── history.css              # History page styles
-├── wishlists.css            # Wishlists list styles
-├── wishlist.css             # Wishlist detail styles
-│
-├── README.md
-└── .gitignore
+**Backend**
+- `backend/app.py` — the Flask server: all routes, database models, and API integrations
+- `backend/.env` — your private keys (not committed)
+- `backend/instance/fitmycar.db` — SQLite database (auto-created on first run)
+
+**Frontend pages**
+- `index.html` — search page
+- `login.html` — login / register page
+- `history.html` — search history page
+- `wishlists.html` — list of all wishlists
+- `wishlist.html` — detail view of one wishlist
+
+**Frontend JavaScript**
+- `script.js` — search page logic
+- `auth.js` — shared auth helpers, API wrapper, and user bar
+- `history.js` — history page logic
+- `wishlists.js` — wishlists list logic
+- `wishlist.js` — wishlist detail logic
+
+**Frontend styles**
+- `style.css` — shared base styles
+- `auth.css` — login / register styles
+- `history.css` — history page styles
+- `wishlists.css` — wishlists list styles
+- `wishlist.css` — wishlist detail styles
+
+**Project files**
+- `README.md` — this file
+- `.gitignore` — files excluded from version control
+- `docs/` — screenshots and docs assets
