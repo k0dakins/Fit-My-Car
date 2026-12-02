@@ -129,7 +129,7 @@ Each result shows:
                             ▼             ▼              ▼
                        ┌─────────┐   ┌──────────┐   ┌─────────┐
                        │ SQLite  │   │ SerpApi  │   │  NHTSA  │
-                       │ (local) │   │ (shopping│   │  (VIN)  │
+                       │ (local) │   │(shopping)│   │  (VIN)  │
                        └─────────┘   └──────────┘   └─────────┘
 ```
 
