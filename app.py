@@ -33,11 +33,14 @@ def search():
     search_term = f"{year} {make} {model} {part}"
 
     params = {
-        "engine": "google_shopping",
-        "q": search_term,
-        "api_key": SERPAPI_KEY,
-        "hl": "en",
-        "gl": "us"
+    "engine": "google_shopping",
+    "q": search_term,
+    "api_key": SERPAPI_KEY,
+    "hl": "en",
+    "gl": "us",
+    "device": "desktop",
+    "location": "Los Angeles, California, United States",
+    "no_cache": "true"
     }
 
     response = requests.get(
@@ -51,68 +54,124 @@ def search():
 
     results = []
 
-    for item in shopping_results[:10]:
-        results.append({
-            "title": item.get("title"),
-            "price": item.get("price"),
-            "seller": item.get("source"),
-            "link": item.get("product_link"),
-            "thumbnail": item.get("thumbnail")
-        })
+    selected_make = make.lower()
+    selected_model = model.lower()
+
+    known_makes = [
+        "acura",
+        "audi",
+        "bmw",
+        "buick",
+        "cadillac",
+        "chevrolet",
+        "chevy",
+        "chrysler",
+        "dodge",
+        "ford",
+        "gmc",
+        "honda",
+        "hyundai",
+        "infiniti",
+        "jeep",
+        "kia",
+        "lexus",
+        "mazda",
+        "mercedes",
+        "mitsubishi",
+        "nissan",
+        "pontiac",
+        "porsche",
+        "subaru",
+        "tesla",
+        "toyota",
+        "volkswagen",
+        "volvo"
+    ]
+
+    for item in shopping_results:
+        title = item.get("title", "").lower()
+
+        make_match = selected_make in title
+        model_match = selected_model in title
+
+        wrong_make = False
+
+        for other_make in known_makes:
+            if (
+                other_make != selected_make
+                and other_make in title
+            ):
+                wrong_make = True
+                break
+
+        if not wrong_make and (make_match or model_match):
+            results.append({
+                "title": item.get("title"),
+                "price": item.get("price"),
+                "seller": item.get("source"),
+                "link": item.get("product_link"),
+                "thumbnail": item.get("thumbnail")
+            })
+
+        if len(results) == 10:
+            break
 
     if len(results) == 0:
         return jsonify({
-            "error": "No products found."
+            "error":
+                f"No matching {part} found for your "
+                f"{year} {make} {model}."
         }), 404
 
     return jsonify(results)
 
+
 @app.route("/makes")
 def get_makes():
     makes = [
-    "Acura",
-    "Alfa Romeo",
-    "Audi",
-    "BMW",
-    "Buick",
-    "Cadillac",
-    "Chevrolet",
-    "Chrysler",
-    "Dodge",
-    "Fiat",
-    "Ford",
-    "Genesis",
-    "GMC",
-    "Honda",
-    "Hummer",
-    "Hyundai",
-    "Infiniti",
-    "Jaguar",
-    "Jeep",
-    "Kia",
-    "Land Rover",
-    "Lexus",
-    "Lincoln",
-    "Mazda",
-    "Mercedes-Benz",
-    "Mercury",
-    "Mini",
-    "Mitsubishi",
-    "Nissan",
-    "Oldsmobile",
-    "Plymouth",
-    "Pontiac",
-    "Porsche",
-    "Ram",
-    "Saab",
-    "Saturn",
-    "Scion",
-    "Smart",
-    "Subaru",
-    "Tesla",
-    "Toyota",
-    "Volkswagen",
-    "Volvo"
+        "Acura",
+        "Alfa Romeo",
+        "Audi",
+        "BMW",
+        "Buick",
+        "Cadillac",
+        "Chevrolet",
+        "Chrysler",
+        "Dodge",
+        "Fiat",
+        "Ford",
+        "Genesis",
+        "GMC",
+        "Honda",
+        "Hummer",
+        "Hyundai",
+        "Infiniti",
+        "Jaguar",
+        "Jeep",
+        "Kia",
+        "Land Rover",
+        "Lexus",
+        "Lincoln",
+        "Mazda",
+        "Mercedes-Benz",
+        "Mercury",
+        "Mini",
+        "Mitsubishi",
+        "Nissan",
+        "Oldsmobile",
+        "Plymouth",
+        "Pontiac",
+        "Porsche",
+        "Ram",
+        "Saab",
+        "Saturn",
+        "Scion",
+        "Smart",
+        "Subaru",
+        "Tesla",
+        "Toyota",
+        "Volkswagen",
+        "Volvo"
     ]
 
     return jsonify(makes)
@@ -146,6 +205,7 @@ def get_models():
     models.sort()
 
     return jsonify(models)
+
 
 if __name__ == "__main__":
     app.run(debug=True)

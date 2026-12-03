@@ -131,6 +131,11 @@ async function loadMakes() {
         let data = await response.json();
 
         for (let i = 0; i < data.length; i++) {
+
+            if (data[i] === "Genesis" && parseInt(year) < 2017) {
+                continue;
+            }
+
             let option = document.createElement("option");
 
             option.value = data[i];
