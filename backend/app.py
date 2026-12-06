@@ -277,7 +277,7 @@ def search():
             return None
 
     results = []
-    for item in shopping_results[:10]:
+    for item in shopping_results[:3:10]:
         title = item.get("title")
         product_link = item.get("product_link") or ""
         direct_link = product_link
@@ -297,7 +297,7 @@ def search():
                 prod_res = requests.get(
                     "https://serpapi.com/search.json",
                     params=product_params,
-                    timeout=10,
+                    timeout=30,
                 )
                 prod_data = prod_res.json()
 
