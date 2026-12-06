@@ -277,21 +277,20 @@ def search():
             return None
 
     results = []
-    for item in shopping_results[:3:10]:
+    for item in shopping_results[:10]:
         title = item.get("title")
         product_link = item.get("product_link") or ""
         direct_link = product_link
 
         # The new API uses a "token" instead of a product_id
         page_token = item.get("immersive_product_page_token")
-
         if page_token:
             try:
                 product_params = {
                     "engine": "google_immersive_product",
                     "page_token": page_token,
                     "api_key": SERPAPI_KEY,
-                    "h1": "en",
+                    "hl": "en",
                     "gl": "us",
                 }
                 prod_res = requests.get(
@@ -300,21 +299,17 @@ def search():
                     timeout=30,
                 )
                 prod_data = prod_res.json()
-
                 stores = (prod_data.get("product_results") or {}).get("stores") or []
-
                 if stores:
                     direct_link = stores[0].get("link") or product_link
-
             except Exception as e:
                 print(f"Direct link lookup failed for token {page_token}: {e}")
-                direct_link = product_link
 
         results.append({
             "title": title,
             "price": item.get("price"),
             "seller": item.get("source"),
-            "link": item.get("product_link"),
+            "link": direct_link,
             "thumbnail": item.get("thumbnail"),
             "compatibility": compatibility_check(title, year, make, model),
             "condition": extract_condition(item),
