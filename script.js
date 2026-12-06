@@ -118,7 +118,7 @@ async function searchPart() {
             const s = data.price_stats;
             statsLine = `
                 <p style="background:#f0f8f0; padding:10px; border-radius:4px; border-left:3px solid #080;">
-                    💰 <strong>Price range:</strong>
+                    <strong>Price range:</strong>
                     $${s.lowest.toFixed(2)} – $${s.highest.toFixed(2)}
                     (avg $${s.average.toFixed(2)} across ${s.count} listings)
                 </p>
