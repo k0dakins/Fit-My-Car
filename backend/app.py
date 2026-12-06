@@ -32,7 +32,7 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(150), unique=True, nullable=False)
     username = db.Column(db.String(150), unique=True, nullable=False)
-    password_hash = db.Column(db.String(150), nullable=False)
+    password_hash = db.Column(db.String(500), nullable=False)
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
 
 class SearchHistory(db.Model):
