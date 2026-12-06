@@ -78,17 +78,18 @@ button {
 }
 
 .save-history-label {
-    display: inline-flex;
+    display: grid;
+    grid-template-columns: auto auto;
     align-items: center;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 10px;
+    width: max-content;
+    margin: 15px auto 0;
     text-align: left;
     cursor: pointer;
     font-size: 14px;
-    width: fit-content;
 }
 
 .save-history-label input[type="checkbox"] {
     margin: 0;
-    cursor: pointer;
+    width: auto;
 }
