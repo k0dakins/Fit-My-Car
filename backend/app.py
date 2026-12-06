@@ -220,6 +220,49 @@ def search():
 
     shopping_results = data.get("shopping_results", [])
 
+    for item in shopping_results[:10]:
+        product_link = item.get("product_link", "")
+        direct_link = product_link  # Fallback
+
+        # 1. Try to extract the product_id from the Google link
+        product_id = None
+        if "catalogid:" in product_link:
+            try:
+                # crude but effective extraction
+                product_id = product_link.split("catalogid:")[1].split(",")[0]
+            except IndexError:
+                pass
+
+        # 2. If we have an ID, ask SerpApi for the direct stores
+        if product_id:
+            try:
+                product_params = {
+                    "engine": "google_product",
+                    "product_id": product_id,
+                    "api_key": SERPAPI_KEY,
+                    "hl": "en",
+                    "gl": "us"
+                }
+                prod_res = requests.get("https://serpapi.com/search.json", params=product_params, timeout=10)
+                prod_data = prod_res.json()
+                stores = prod_data.get("product_results", {}).get("stores", [])
+            
+                if stores:
+                    # Use the link from the first available store
+                    direct_link = stores[0].get("link", product_link)
+            except Exception as e:
+                print(f"Direct link lookup failed for {product_id}: {e}")
+                # Keep the fallback link
+
+        # 3. Add to your results list
+        results.append({
+            "title": item.get("title"),
+            "price": item.get("price"),
+            "seller": item.get("source"),
+            "link": direct_link,  # <-- Updated link
+            # ... rest of your fields ...
+        })
+
     if not shopping_results:
         return jsonify({"error": "No products found."}), 404
 
