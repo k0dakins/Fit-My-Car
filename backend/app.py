@@ -369,6 +369,85 @@ def search():
         "results": results,
     })
 
+@app.route("/makes")
+def get_makes():
+    makes = [
+        "Acura",
+        "Alfa Romeo",
+        "Audi",
+        "BMW",
+        "Buick",
+        "Cadillac",
+        "Chevrolet",
+        "Chrysler",
+        "Dodge",
+        "Fiat",
+        "Ford",
+        "Genesis",
+        "GMC",
+        "Honda",
+        "Hummer",
+        "Hyundai",
+        "Infiniti",
+        "Jaguar",
+        "Jeep",
+        "Kia",
+        "Land Rover",
+        "Lexus",
+        "Lincoln",
+        "Mazda",
+        "Mercedes-Benz",
+        "Mercury",
+        "Mini",
+        "Mitsubishi",
+        "Nissan",
+        "Oldsmobile",
+        "Plymouth",
+        "Pontiac",
+        "Porsche",
+        "Ram",
+        "Saab",
+        "Saturn",
+        "Scion",
+        "Smart",
+        "Subaru",
+        "Tesla",
+        "Toyota",
+        "Volkswagen",
+        "Volvo"
+    ]
+
+    return jsonify(makes)
+
+@app.route("/models")
+def get_models():
+    year = request.args.get("year", "")
+    make = request.args.get("make", "")
+
+    if year == "" or make == "":
+        return jsonify([])
+
+    url = (
+        "https://vpic.nhtsa.dot.gov/api/vehicles/"
+        f"GetModelsForMakeYear/make/{make}/"
+        f"modelyear/{year}?format=json"
+    )
+
+    response = requests.get(url)
+    data = response.json()
+
+    models = []
+
+    for item in data.get("Results", []):
+        model_name = item.get("Model_Name")
+
+        if model_name and model_name not in models:
+            models.append(model_name)
+
+    models.sort()
+
+    return jsonify(models)
+
 @app.route("/history", methods=["GET"])
 @login_required
 def get_history():
