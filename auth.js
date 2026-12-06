@@ -1,9 +1,3 @@
-// ============================================================
-//  auth.js — shared auth logic for Fit-My-Car
-// ============================================================
-
-const AUTH_API_BASE = "http://127.0.0.1:5000";
-
 // ---------- Small helper to call the backend ----------
 async function api(path, options = {}) {
     const response = await fetch(AUTH_API_BASE + path, {

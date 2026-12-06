@@ -17,7 +17,13 @@ app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///app.db")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-CORS(app, supports_credentials=True)
+CORS(app,
+     supports_credentials=True,
+     origins=[
+         "http://localhost:8000",
+         "http://127.0.0.1:8000",
+         "https://YOUR-NETLIFY-URL.netlify.app",  # ← fill in after Netlify deploy
+     ])
 
 db = SQLAlchemy(app)
 login_manager = LoginManager(app)
