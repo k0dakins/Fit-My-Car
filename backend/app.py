@@ -294,7 +294,7 @@ def search():
                     "h1": "en",
                     "gl": "us",
                 }
-                pro_res = requests.get(
+                prod_res = requests.get(
                     "https://serpapi.com/search.json",
                     params=product_params,
                     timeout=10,
