@@ -120,21 +120,20 @@ Each result shows:
 
 ## Architecture
 
-```
-┌──────────────────────┐         ┌──────────────────────┐
-│  Frontend (browser)  │  HTTP   │  Backend (Flask)     │
-│  HTML/CSS/JS         │ ──────► │  /auth/*  /search    │
-│  port 8000           │         │  /history /wishlists │
-└──────────────────────┘         │  port 5000           │
-                                 └────────┬─────────────┘
-                                          │
-                            ┌─────────────┼──────────────┐
-                            ▼             ▼              ▼
-                       ┌─────────┐   ┌──────────┐   ┌─────────┐
-                       │ SQLite  │   │ SerpApi  │   │  NHTSA  │
-                       │ (local) │   │(shopping)│   │  (VIN)  │
-                       └─────────┘   └──────────┘   └─────────┘
-```
+       ┌──────────────────────┐                 ┌──────────────────────┐
+       │  Frontend (Netlify)  │      HTTPS      │  Backend (Render)    │
+       │  HTML / CSS / JS     │ ──────────────► │  Flask API           │
+       │                      │                 │  /auth  /search      │
+       └──────────────────────┘                 │  /history /wishlists │
+                                                └──────────┬───────────┘
+                                                           │
+                                        ┌──────────────────┼──────────────────┐
+                                        │                  │                  │
+                                        ▼                  ▼                  ▼
+                                 ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+                                 │ PostgreSQL  │    │  SerpApi    │    │   NHTSA     │
+                                 │ (Neon Cloud)│    │ (Shopping)  │    │ (VIN Decode)│
+                                 └─────────────┘    └─────────────┘    └─────────────┘
 
 - **Frontend** serves static files; it calls the backend using `fetch()`.
 - **Backend** handles all logic and talks to the two external APIs.
