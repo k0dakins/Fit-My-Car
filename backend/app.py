@@ -24,7 +24,8 @@ CORS(app,
      origins=[
          "http://localhost:8000",
          "http://127.0.0.1:8000",
-         "https://new-site-ef523e.netlify.app",  # ← fill in after Netlify deploy
+         r"https://*--fit-my-car-project.netlify.app"
+         "https://fit-my-car-project.netlify.app",  # ← fill in after Netlify deploy
      ])
 
 db = SQLAlchemy(app)
