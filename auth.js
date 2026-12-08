@@ -1,3 +1,6 @@
+//
+const AUTH_API_BASE = API_BASE;
+
 // ---------- Small helper to call the backend ----------
 async function api(path, options = {}) {
     const response = await fetch(AUTH_API_BASE + path, {
